@@ -9,14 +9,21 @@ public class NewBehaviourScript : MonoBehaviour
 
     public AudioSource suaraLedakan;
 
-    public GoyangKamera efekGempa;
+    public float waktuTunggu = 10f;
 
-    void Update()
+    void Start()
     {
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            ErupsiMulai();
-        }
+        // Jalankan Coroutine hitung mundur saat game dimulai
+        StartCoroutine(HitungMundurErupsi());
+    }
+
+    IEnumerator HitungMundurErupsi()
+    {
+        // Perintah untuk menunggu selama X detik (sesuai nilai waktuTunggu)
+        yield return new WaitForSeconds(waktuTunggu);
+
+        // Setelah waktu habis, panggil fungsi erupsi
+        ErupsiMulai();
     }
 
     void ErupsiMulai()
@@ -26,11 +33,7 @@ public class NewBehaviourScript : MonoBehaviour
             asap.Play();
             lava.Play();
             suaraLedakan.Play();
-            if (efekGempa != null)
-            {
-                efekGempa.PemicuGempa();
-            }
-            Debug.Log("Gunung Meletus!");
+
         }
     }
 }

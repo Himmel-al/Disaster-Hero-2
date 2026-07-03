@@ -7,13 +7,7 @@ public class GoyangKamera : MonoBehaviour
     public float durasiGetar = 2.0f;
     public float kekuatanGetar = 0.2f;
 
-    private Vector3 posisiAwalKamera;
-
-    void OnEnable()
-    {
-        // Menyimpan posisi asli kamera sebelum digoyang
-        posisiAwalKamera = transform.localPosition;
-    }
+    private Vector3 offsetGetar = Vector3.zero;
 
     // Fungsi utama untuk memicu gempa yang bisa dipanggil dari script lain
     public void PemicuGempa()
@@ -21,25 +15,32 @@ public class GoyangKamera : MonoBehaviour
         StartCoroutine(MulaiGoyang());
     }
 
-    private IEnumerator MulaiGoyang()
+   private IEnumerator MulaiGoyang()
     {
         float waktuBerjalan = 0.0f;
 
         while (waktuBerjalan < durasiGetar)
         {
-            // Menghitung posisi acak baru di sekitar posisi awal
+            // Hitung pergeseran acak
             float x = Random.Range(-1f, 1f) * kekuatanGetar;
             float y = Random.Range(-1f, 1f) * kekuatanGetar;
 
-            transform.localPosition = new Vector3(posisiAwalKamera.x + x, posisiAwalKamera.y + y, posisiAwalKamera.z);
+            offsetGetar = new Vector3(x, y, 0);
+
+            // Tambahkan nilai offset acak ini langsung ke posisi kamera saat itu juga
+            // (Sehingga getaran terjadi secara relatif terhadap posisi pergerakan player)
+            transform.localPosition += offsetGetar;
 
             waktuBerjalan += Time.deltaTime;
 
-            // Tunggu sampai frame berikutnya sebelum menggoyang lagi
             yield return null;
+
+            // Sebelum masuk ke frame berikutnya, kurangi kembali offset lama 
+            // supaya kamera tidak makin lama makin bergeser menjauh dari player
+            transform.localPosition -= offsetGetar;
         }
 
-        // Kembalikan kamera ke posisi semula setelah durasi habis
-        transform.localPosition = posisiAwalKamera;
+        // Pastikan posisi bersih kembali setelah gempa selesai
+        offsetGetar = Vector3.zero;
     }
 }
