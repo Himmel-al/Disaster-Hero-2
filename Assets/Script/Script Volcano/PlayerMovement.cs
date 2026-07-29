@@ -6,7 +6,7 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
     public CharacterController controller;
-    public Transform cam; // Tarik 'Main Camera' ke sini
+    public Transform cam; 
     public float speed = 6f;
     public float gravity = -9.81f;
     
@@ -15,24 +15,24 @@ public class PlayerMovement : MonoBehaviour
     float turnSmoothVelocity;
 
     Vector3 velocity;
-
-    // --- BARU: Variabel untuk Animator ---
     private Animator anim;
 
     [Header("Mobile UI")]
     public Joystick joystick;
+    
+    // --- BARU: Variabel untuk tombol Interaksi ---
+    [HideInInspector]
+    public bool isInteraksiDitekan = false;
 
     void Start()
     {
-        // Mengunci kursor mouse
-        // Cursor.lockState = CursorLockMode.Locked;
-
-        // --- BARU: Mengambil komponen Animator di badan karakter saat mulai ---
+        Cursor.lockState = CursorLockMode.None;
         anim = GetComponent<Animator>();
     }
 
     void Update()
     {
+        // 1. Gravitasi
         if (controller.isGrounded && velocity.y < 0)
         {
             velocity.y = -2f;
@@ -40,7 +40,7 @@ public class PlayerMovement : MonoBehaviour
         velocity.y += gravity * Time.deltaTime;
         controller.Move(velocity * Time.deltaTime);
 
-        // --- BARU: Input Gabungan (Joystick Mobile & Keyboard PC) ---
+        // 2. Input Joystick / Keyboard
         float horizontal = 0f;
         float vertical = 0f;
 
@@ -57,6 +57,7 @@ public class PlayerMovement : MonoBehaviour
 
         Vector3 direction = new Vector3(horizontal, 0f, vertical).normalized;
 
+        // 3. Pergerakan & Rotasi
         if (direction.magnitude >= 0.1f)
         {
             float targetAngle = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg + cam.eulerAngles.y;
@@ -68,5 +69,25 @@ public class PlayerMovement : MonoBehaviour
         }
 
         anim.SetFloat("Speed", direction.magnitude, 0.1f, Time.deltaTime);
+
+        // Jika main di PC, tekan E juga akan dianggap menekan tombol interaksi
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            isInteraksiDitekan = true;
+        }
+    }
+
+    void LateUpdate()
+    {
+        // Otomatis mereset tombol interaksi di akhir frame (seperti sifat Input.GetKeyDown)
+        isInteraksiDitekan = false;
+    }
+
+    // ==========================================
+    // FUNGSI UNTUK DIHUBUNGKAN KE UI BUTTON HP
+    // ==========================================
+    public void TekanInteraksiMobile()
+    {
+        isInteraksiDitekan = true;
     }
 }
