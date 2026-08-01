@@ -7,7 +7,7 @@ public class MainMenu : MonoBehaviour
 {
     public void PlayGame()
     {
-        SceneManager.LoadScene("rpgpp_lt_scene_1.0");
+        SceneManager.LoadScene("Level1");
     }
 
     public void Quit()
